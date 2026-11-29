@@ -43,11 +43,6 @@ namespace Bloxstrap.Models.Persistable
         public bool DamageCounterEnabled { get; set; } = true;
 
         /// <summary>
-        /// The personal Shimmer icon swap. Only does anything on a PC that has the swap's file, see Sonaria.ShimmerSwap.
-        /// </summary>
-        public bool ShimmerSwapEnabled { get; set; } = true;
-
-        /// <summary>
         /// Roblox's own maximum frame rate, set before each launch. 0 leaves Roblox's setting alone.
         /// </summary>
         public int FramerateLimit { get; set; } = 320;

@@ -73,16 +73,6 @@
             </controls:OptionControl>
         </StackPanel>
 
-        <StackPanel DataContext="{x:Static vms:IntegrationsViewModel.Shared}" Visibility="{Binding ShimmerSwapVisibility, Mode=OneTime}">
-            <TextBlock Text="Texture pack" FontSize="20" FontWeight="Medium" Margin="0,16,0,0" />
-
-            <controls:OptionControl 
-                Header="Custom Shimmer icon" 
-                Description="Swaps the Shimmer mutation icon for your own DNA icon. It is put back in place every time you press Play, and switching it off puts the game&apos;s own icon back. Close Roblox fully before launching for a change to show.">
-                <ui:ToggleSwitch IsChecked="{Binding ShimmerSwapEnabled, Mode=TwoWay}" />
-            </controls:OptionControl>
-        </StackPanel>
-
         <StackPanel DataContext="{x:Static vms:IntegrationsViewModel.Shared}">
             <TextBlock Text="Servers" FontSize="20" FontWeight="Medium" Margin="0,16,0,0" />
 
