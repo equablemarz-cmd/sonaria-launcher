@@ -65,7 +65,7 @@
 
                     <ui:Hyperlink Icon="QuestionCircle48" Content="{x:Static resources:Strings.About_Title}" Command="{Binding LaunchAboutCommand, Mode=OneTime}" HorizontalAlignment="Center" />
                     <ui:Hyperlink Icon="PaintBrush24" Content="Switch dark / light" Command="{Binding ToggleThemeCommand, Mode=OneTime}" HorizontalAlignment="Center" />
-                    <ui:Hyperlink Icon="Code24" Content="{x:Static resources:Strings.Menu_About_GithubRepository}" NavigateUri="https://github.com/equablemarz-cmd/sonaria-launcher" HorizontalAlignment="Center" />
+                    <ui:Hyperlink Icon="Code24" Content="{x:Static resources:Strings.Menu_About_GithubRepository}" NavigateUri="https://github.com/saberlish/sonaria-launcher" HorizontalAlignment="Center" />
                 </StackPanel>
             </Grid>
 

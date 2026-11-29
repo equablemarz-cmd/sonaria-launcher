@@ -47,7 +47,7 @@
         </Grid>
 
         <WrapPanel HorizontalAlignment="Center" Orientation="Horizontal">
-            <ui:Anchor Margin="0,0,8,8" Content="{x:Static resources:Strings.Menu_About_GithubRepository}" Icon="Code24" NavigateUri="https://github.com/equablemarz-cmd/sonaria-launcher" />
+            <ui:Anchor Margin="0,0,8,8" Content="{x:Static resources:Strings.Menu_About_GithubRepository}" Icon="Code24" NavigateUri="https://github.com/saberlish/sonaria-launcher" />
         </WrapPanel>
 
         <TextBlock HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="Based on Bloxstrap, used under the MIT licence. Not affiliated with Roblox." />

@@ -19,11 +19,11 @@ namespace Bloxstrap
         public const string ProjectName = "Sonaria Software Launcher";
 #endif
         public const string ProjectOwner = "Sonaria Software";
-        public const string ProjectRepository = "equablemarz-cmd/sonaria-launcher";
-        public const string ProjectDownloadLink = "https://github.com/equablemarz-cmd/sonaria-launcher/releases";
+        public const string ProjectRepository = "saberlish/sonaria-launcher";
+        public const string ProjectDownloadLink = "https://github.com/saberlish/sonaria-launcher/releases";
 
-        public const string ProjectHelpLink = "https://github.com/equablemarz-cmd/sonaria-launcher#troubleshooting";
-        public const string ProjectSupportLink = "https://github.com/equablemarz-cmd/sonaria-launcher";
+        public const string ProjectHelpLink = "https://github.com/saberlish/sonaria-launcher#troubleshooting";
+        public const string ProjectSupportLink = "https://github.com/saberlish/sonaria-launcher";
 
         // Creatures of Sonaria
         public const long CosPlaceId = 5233782396;
@@ -46,7 +46,7 @@ namespace Bloxstrap
         /// Roblox's own https game links ignore the server ID, so a copied server link points here and the page
         /// opens Roblox into that Creatures of Sonaria server. It only ever builds a CoS join link.
         /// </summary>
-        public const string ServerLinkPage = "https://equablemarz-cmd.github.io/sonaria-launcher/join/";
+        public const string ServerLinkPage = "https://saberlish.github.io/sonaria-launcher/join/";
 
         public const string RobloxPlayerAppName = "RobloxPlayerBeta";
         public const string RobloxStudioAppName = "RobloxStudioBeta";

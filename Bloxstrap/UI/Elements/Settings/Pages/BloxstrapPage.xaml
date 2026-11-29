@@ -61,7 +61,7 @@
 
             <controls:OptionControl 
                 Header="{x:Static resources:Strings.Menu_Shortcuts_ExtractIcons_Title}" 
-                Description="{Binding Source={x:Static resources:Strings.Menu_Shortcuts_ExtractIcons_Description}, Converter={StaticResource StringFormatConverter},ConverterParameter='https://github.com/equablemarz-cmd/sonaria-launcher#shortcut-icons'}"
+                Description="{Binding Source={x:Static resources:Strings.Menu_Shortcuts_ExtractIcons_Description}, Converter={StaticResource StringFormatConverter},ConverterParameter='https://github.com/saberlish/sonaria-launcher#shortcut-icons'}"
                 Margin="0,8,0,16">
                 <ui:ToggleSwitch IsChecked="{Binding ExtractIconsTask.NewState, Mode=TwoWay}" />
             </controls:OptionControl>
@@ -125,7 +125,7 @@
         <StackPanel DataContext="{x:Static vms:IntegrationsViewModel.Shared}">
             <controls:OptionControl 
                 Header="{x:Static resources:Strings.Menu_Integrations_DesktopApp_Title}" 
-                Description="{Binding Source={x:Static resources:Strings.Menu_Integrations_DesktopApp_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://github.com/equablemarz-cmd/sonaria-launcher#integrations'}"
+                Description="{Binding Source={x:Static resources:Strings.Menu_Integrations_DesktopApp_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://github.com/saberlish/sonaria-launcher#integrations'}"
                 IsEnabled="{Binding ActivityTrackingEnabled, Mode=OneWay}">
                 <ui:ToggleSwitch IsChecked="{Binding DisableAppPatchEnabled, Mode=TwoWay}" />
             </controls:OptionControl>
@@ -211,7 +211,7 @@
                     </StackPanel>
                 </ui:CardAction>
 
-                <ui:CardAction Grid.Row="0" Grid.Column="1" Margin="4,0,0,0" Icon="BookQuestionMark24" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://github.com/equablemarz-cmd/sonaria-launcher#mods">
+                <ui:CardAction Grid.Row="0" Grid.Column="1" Margin="4,0,0,0" Icon="BookQuestionMark24" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://github.com/saberlish/sonaria-launcher#mods">
                     <StackPanel>
                         <TextBlock FontSize="14" Text="{x:Static resources:Strings.Common_Help}" />
                         <TextBlock Margin="0,2,0,0" FontSize="12" Text="{x:Static resources:Strings.Menu_Mods_Help_Description}" Padding="0,0,16,0"  Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
