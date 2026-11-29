@@ -31,7 +31,7 @@ namespace Bloxstrap
         public const string CosLaunchUri = "roblox://experiences/start?placeId=5233782396";
 
         /// <summary>
-        /// The launcher's own application on Discord ("Sonaria Software"), which is what the Discord status appears under
+        /// The launcher's own application on Discord ("KoStrap"), which is what the Discord status appears under
         /// </summary>
         public const string DiscordApplicationId = "1570859886684803244";
 
