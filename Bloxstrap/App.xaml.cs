@@ -30,6 +30,10 @@ namespace Bloxstrap
         public const long CosUniverseId = 1831550657;
         public const string CosLaunchUri = "roblox://experiences/start?placeId=5233782396";
 
+        // the Trade Realm is its own place inside the CoS universe, so it can be joined directly
+        public const long TradeRealmPlaceId = 14119723130;
+        public const string TradeRealmLaunchUri = "roblox://experiences/start?placeId=14119723130";
+
         /// <summary>
         /// The launcher's own application on Discord ("KoStrap"), which is what the Discord status appears under
         /// </summary>

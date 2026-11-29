@@ -7,6 +7,7 @@
         LaunchRoblox,
         LaunchRobloxStudio,
         LaunchCos,
+        LaunchTradeRealm,
         RejoinLastServer
     }
 }

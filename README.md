@@ -2,7 +2,7 @@
 
 A PvP-focused Roblox launcher for Creatures of Sonaria, by Sonaria Software. Formerly called Sonaria Software Launcher: updating from 3.4.x moves your install, settings and shortcuts over to KoStrap by itself.
 
-- **Launch Creatures of Sonaria** in one click, or rejoin the server you were last in.
+- **Launch Creatures of Sonaria** or the **Trade Realm** in one click, or rejoin the server you were last in.
 - **Copy current server link.** While you're in a public CoS server, open the launcher and copy a link to that server. Anyone who clicks it joins you, which makes it easy to ask for help in #find-a-fight.
 - **TickTracker built in.** The natural heal tick countdown starts when you join CoS and closes when you leave. Nothing extra to install.
 - **Damage Counter.** A panel drawn like the game's own currency panels that adds up the damage you deal in the current fight. It only counts while the combat timer is up and goes back to 0 when the fight ends. It starts when you join CoS and closes when you leave.

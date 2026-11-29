@@ -16,6 +16,8 @@ namespace Bloxstrap.UI.ViewModels.Installer
 
         public ICommand LaunchCosCommand => new RelayCommand(LaunchCos);
 
+        public ICommand LaunchTradeRealmCommand => new RelayCommand(LaunchTradeRealm);
+
         public ICommand RejoinLastServerCommand => new RelayCommand(RejoinLastServer);
 
         public ICommand ToggleThemeCommand => new RelayCommand(ToggleTheme);
@@ -131,6 +133,8 @@ namespace Bloxstrap.UI.ViewModels.Installer
         private void LaunchRoblox() => CloseWindowRequest?.Invoke(this, NextAction.LaunchRoblox);
 
         private void LaunchCos() => CloseWindowRequest?.Invoke(this, NextAction.LaunchCos);
+
+        private void LaunchTradeRealm() => CloseWindowRequest?.Invoke(this, NextAction.LaunchTradeRealm);
 
         private void RejoinLastServer() => CloseWindowRequest?.Invoke(this, NextAction.RejoinLastServer);
 
