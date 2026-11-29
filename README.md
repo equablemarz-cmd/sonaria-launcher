@@ -6,7 +6,7 @@ Sonaria Software Launcher reads `launcher.json` from this branch each time it op
 
 `notice.text` is shown in a box at the top of the launch menu. Leave it empty for no notice. It is shown as one line of plain text, up to 240 characters.
 
-`notice.link` is optional and adds a "Read more" link. Only links starting with `https://github.com/equablemarz-cmd/sonaria-launcher` or `https://discord.gg/` are accepted.
+`notice.link` is optional and adds a "Read more" link. Only links starting with `https://github.com/saberlish/sonaria-launcher` or `https://discord.gg/` are accepted.
 
 ## Off switches
 
