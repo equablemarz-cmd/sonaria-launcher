@@ -1,6 +1,6 @@
 # Launcher notices and off switches
 
-Sonaria Software Launcher reads `launcher.json` from this branch each time it opens. Editing the file changes what every copy of the launcher does on its next launch; no new version is needed.
+KoStrap reads `launcher.json` from this branch each time it opens. Editing the file changes what every copy of the launcher does on its next launch; no new version is needed.
 
 ## Notice
 
