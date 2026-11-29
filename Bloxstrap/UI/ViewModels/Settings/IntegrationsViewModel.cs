@@ -112,6 +112,15 @@ namespace Bloxstrap.UI.ViewModels.Settings
             set => App.Settings.Prop.DamageCounterEnabled = value;
         }
 
+        public bool ShimmerSwapEnabled
+        {
+            get => App.Settings.Prop.ShimmerSwapEnabled;
+            set => App.Settings.Prop.ShimmerSwapEnabled = value;
+        }
+
+        public System.Windows.Visibility ShimmerSwapVisibility =>
+            Sonaria.ShimmerSwap.IsAvailable ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+
         public bool ShowServerDetailsEnabled
         {
             get => App.Settings.Prop.ShowServerDetails;

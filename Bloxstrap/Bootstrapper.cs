@@ -309,7 +309,10 @@ namespace Bloxstrap
                 }
 
                 if (_launchMode == LaunchMode.Player)
+                {
                     Sonaria.RobloxSettings.ApplyFramerateLimit();
+                    Sonaria.ShimmerSwap.Apply();
+                }
 
                 StartRoblox();
             }
