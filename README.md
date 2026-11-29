@@ -1,6 +1,6 @@
-# Sonaria Software Launcher
+# KoStrap
 
-A PvP-focused Roblox launcher for Creatures of Sonaria, by Sonaria Software.
+A PvP-focused Roblox launcher for Creatures of Sonaria, by Sonaria Software. Formerly called Sonaria Software Launcher: updating from 3.4.x moves your install, settings and shortcuts over to KoStrap by itself.
 
 - **Launch Creatures of Sonaria** in one click, or rejoin the server you were last in.
 - **Copy current server link.** While you're in a public CoS server, open the launcher and copy a link to that server. Anyone who clicks it joins you, which makes it easy to ask for help in #find-a-fight.
@@ -17,7 +17,7 @@ Free for everyone. Windows 10 and 11 only.
 
 ## Download and install
 
-1. Get the latest `SonariaSoftwareLauncher-….exe` from the [latest release](https://github.com/saberlish/sonaria-launcher/releases/latest) on the Releases page. That page is the only official download.
+1. Get the latest `KoStrap-….exe` from the [latest release](https://github.com/saberlish/sonaria-launcher/releases/latest) on the Releases page. That page is the only official download.
 2. Run it. Windows SmartScreen may warn that the file is unknown because it is new and not yet code-signed: choose **More info**, then **Run anyway**.
 3. Follow the installer. It needs Microsoft's .NET 6 Desktop Runtime and will offer to get it if it is missing.
 
@@ -48,7 +48,7 @@ When a new version is released the launcher asks before installing it. If you sa
 
 **Discord is not showing what you are playing.** Rich Presence needs activity tracking switched on, and the Discord desktop app installed and running. In Discord, check that sharing your activity is enabled in its privacy settings.
 
-**Something else.** Send the newest file from `%LOCALAPPDATA%\Sonaria Software Launcher\Logs` to the bug-reports channel in the Kosers of Sonaria Discord.
+**Something else.** Send the newest file from `%LOCALAPPDATA%\KoStrap\Logs` to the bug-reports channel in the Kosers of Sonaria Discord.
 
 ## Settings notes
 
@@ -67,7 +67,7 @@ When a new version is released the launcher asks before installing it. If you sa
 
 ### Shortcut icons
 
-Turning on "Extract Roblox icons to folder" under Settings > Shortcuts saves the launcher's set of Roblox icons into an `Icons` folder inside `%LOCALAPPDATA%\Sonaria Software Launcher`. To use one, right-click a shortcut, choose Properties, then Change Icon, then Browse, and pick a file from that folder.
+Turning on "Extract Roblox icons to folder" under Settings > Shortcuts saves the launcher's set of Roblox icons into an `Icons` folder inside `%LOCALAPPDATA%\KoStrap`. To use one, right-click a shortcut, choose Properties, then Change Icon, then Browse, and pick a file from that folder.
 
 ### Mods
 
@@ -91,4 +91,4 @@ The launcher is a C# / WPF application. Every push is built by GitHub Actions (s
 
 ## Licence and credit
 
-Sonaria Software Launcher is based on [Bloxstrap](https://github.com/bloxstraplabs/bloxstrap) and is released under the same MIT licence (see [LICENSE](LICENSE)). It is not affiliated with Bloxstrap or with Roblox.
+KoStrap is based on [Bloxstrap](https://github.com/bloxstraplabs/bloxstrap) and is released under the same MIT licence (see [LICENSE](LICENSE)). It is not affiliated with Bloxstrap or with Roblox.

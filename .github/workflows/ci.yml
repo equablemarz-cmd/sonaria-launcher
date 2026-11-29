@@ -33,7 +33,7 @@ jobs:
     - name: Upload artifact
       uses: actions/upload-artifact@v7
       with:
-        name: SonariaSoftwareLauncher (${{ github.sha }})
+        name: KoStrap (${{ github.sha }})
         path: .\Bloxstrap\bin\Release\net6.0-windows\win-x64\publish\*
 
     # Tags starting with v publish a release. A tag with a dash in it (v3.0.0-test1) is published as a pre-release,
@@ -42,30 +42,38 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/v')
       shell: pwsh
       run: |
-        $exe = "SonariaSoftwareLauncher-${{ github.ref_name }}.exe"
+        $exe = "KoStrap-${{ github.ref_name }}.exe"
 
         # the tag has to match the version built into the launcher, or installed copies would be offered
         # the same update on every launch
-        $built = (Get-Item .\Bloxstrap\bin\Release\net6.0-windows\win-x64\publish\SonariaSoftwareLauncher.exe).VersionInfo.FileVersion
+        $built = (Get-Item .\Bloxstrap\bin\Release\net6.0-windows\win-x64\publish\KoStrap.exe).VersionInfo.FileVersion
         $tagVersion = "${{ github.ref_name }}".TrimStart("v").Split("-")[0]
         if (-not $built.StartsWith($tagVersion + ".") -and $built -ne $tagVersion) {
           throw "Tag ${{ github.ref_name }} does not match the launcher's built version $built"
         }
 
-        Copy-Item .\Bloxstrap\bin\Release\net6.0-windows\win-x64\publish\SonariaSoftwareLauncher.exe $exe
+        Copy-Item .\Bloxstrap\bin\Release\net6.0-windows\win-x64\publish\KoStrap.exe $exe
         $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
         # the launcher's updater downloads this file and refuses an update that doesn't match it
         "$hash  $exe" | Out-File "$exe.sha256" -Encoding ascii
-        "SHA-256 of ``$exe``: ``$hash``" | Out-File release-notes.md -Encoding utf8
+
+        # 3.4.x and earlier (named Sonaria Software Launcher) only look for SonariaSoftwareLauncher-….exe,
+        # so the same file goes up under that name too until everyone has moved over
+        $legacy = "SonariaSoftwareLauncher-${{ github.ref_name }}.exe"
+        Copy-Item $exe $legacy
+        "$hash  $legacy" | Out-File "$legacy.sha256" -Encoding ascii
+        "Download ``$exe``. The ``SonariaSoftwareLauncher-`` file is the same launcher, kept only so older copies can update themselves.`n`nSHA-256 of ``$exe``: ``$hash``" | Out-File release-notes.md -Encoding utf8
 
     - name: Create release
       if: startsWith(github.ref, 'refs/tags/v')
       uses: softprops/action-gh-release@v2
       with:
         files: |
+          KoStrap-${{ github.ref_name }}.exe
+          KoStrap-${{ github.ref_name }}.exe.sha256
           SonariaSoftwareLauncher-${{ github.ref_name }}.exe
           SonariaSoftwareLauncher-${{ github.ref_name }}.exe.sha256
-        name: Sonaria Software Launcher ${{ github.ref_name }}
+        name: KoStrap ${{ github.ref_name }}
         body_path: release-notes.md
         append_body: true
         fail_on_unmatched_files: true
