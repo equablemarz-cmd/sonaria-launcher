@@ -5,8 +5,8 @@
         // formatting is done here instead of in xaml, it's just a bit easier
         public string MainText => String.Format(
             Strings.Installer_Welcome_MainText,
-            "[github.com/equablemarz-cmd/sonaria-launcher](https://github.com/equablemarz-cmd/sonaria-launcher)",
-            "[its Releases page](https://github.com/equablemarz-cmd/sonaria-launcher/releases)"
+            "[github.com/saberlish/sonaria-launcher](https://github.com/saberlish/sonaria-launcher)",
+            "[its Releases page](https://github.com/saberlish/sonaria-launcher/releases)"
         );
 
         public string VersionNotice { get; private set; } = "";

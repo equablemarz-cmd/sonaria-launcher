@@ -11,11 +11,13 @@ A PvP-focused Roblox launcher for Creatures of Sonaria, by Sonaria Software.
 - **FPS boost.** One switch for the speed-ups Roblox still allows launchers to set.
 - **The usual launcher extras:** mods (cursor, sounds, fonts), Discord Rich Presence, server details, custom loading styles.
 
-Windows 10 and 11 only.
+Free for everyone. Windows 10 and 11 only.
+
+**[Download the latest version](https://github.com/saberlish/sonaria-launcher/releases/latest)**
 
 ## Download and install
 
-1. Get the latest `SonariaSoftwareLauncher-….exe` from the [Releases page](https://github.com/equablemarz-cmd/sonaria-launcher/releases). That page is the only official download.
+1. Get the latest `SonariaSoftwareLauncher-….exe` from the [latest release](https://github.com/saberlish/sonaria-launcher/releases/latest) on the Releases page. That page is the only official download.
 2. Run it. Windows SmartScreen may warn that the file is unknown because it is new and not yet code-signed: choose **More info**, then **Run anyway**.
 3. Follow the installer. It needs Microsoft's .NET 6 Desktop Runtime and will offer to get it if it is missing.
 
@@ -81,7 +83,7 @@ Under Settings > Look you can pick a picture or GIF of your own. It is shown dim
 
 ### Notices and off switches
 
-Each time it opens, the launcher reads one small file from the [`config` branch](https://github.com/equablemarz-cmd/sonaria-launcher/tree/config) of this repository. Sonaria Software can use it to show a notice on the launch menu, or to switch off TickTracker, the Damage Counter, frame rates above 240, engine settings, or the font and cursor mods for everyone, for example if a game update breaks one of them. It cannot turn anything on, and the launch menu always names what has been switched off.
+Each time it opens, the launcher reads one small file from the [`config` branch](https://github.com/saberlish/sonaria-launcher/tree/config) of this repository. Sonaria Software can use it to show a notice on the launch menu, or to switch off TickTracker, the Damage Counter, frame rates above 240, engine settings, or the font and cursor mods for everyone, for example if a game update breaks one of them. It cannot turn anything on, and the launch menu always names what has been switched off.
 
 ## Building
 
