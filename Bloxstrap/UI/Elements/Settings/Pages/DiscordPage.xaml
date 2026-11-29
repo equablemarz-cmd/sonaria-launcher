@@ -45,5 +45,22 @@
             IsEnabled="{Binding InnerContent.IsChecked, ElementName=DiscordActivityOption, Mode=OneWay}">
             <ui:ToggleSwitch IsChecked="{Binding DiscordServerButtonEnabled, Mode=TwoWay}" />
         </controls:OptionControl>
+
+        <TextBlock Margin="0,16,0,0" Text="Your own status text" FontSize="20" FontWeight="Medium" />
+        <TextBlock Text="Replace the two lines under &quot;Playing KoStrap&quot; with your own words. Leave a box empty to keep the normal text. Shows from the next time you join a game." FontSize="14" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+        <controls:OptionControl 
+            Header="Top line"
+            Description="Normally the game's name."
+            IsEnabled="{Binding InnerContent.IsChecked, ElementName=DiscordActivityOption, Mode=OneWay}">
+            <ui:TextBox Width="220" MaxLength="128" PlaceholderText="Creatures of Sonaria" Text="{Binding DiscordCustomDetails, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        </controls:OptionControl>
+
+        <controls:OptionControl 
+            Header="Second line"
+            Description="Normally who made the game, or that you're in a private server."
+            IsEnabled="{Binding InnerContent.IsChecked, ElementName=DiscordActivityOption, Mode=OneWay}">
+            <ui:TextBox Width="220" MaxLength="128" PlaceholderText="Hunting for a fight" Text="{Binding DiscordCustomState, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        </controls:OptionControl>
     </StackPanel>
 </ui:UiPage>
