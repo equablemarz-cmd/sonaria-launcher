@@ -34,6 +34,16 @@ namespace Bloxstrap.Models.Persistable
         public bool HideRPCButtons { get; set; } = true;
         public bool ShowAccountOnRichPresence { get; set; } = false;
         public bool ShowDiscordServerButton { get; set; } = true;
+
+        /// <summary>
+        /// The player's own text for the Discord status's top line (normally the game's name). Empty keeps the normal text
+        /// </summary>
+        public string DiscordCustomDetails { get; set; } = "";
+
+        /// <summary>
+        /// The player's own text for the Discord status's second line (normally who made the game). Empty keeps the normal text
+        /// </summary>
+        public string DiscordCustomState { get; set; } = "";
         public bool ShowServerDetails { get; set; } = false;
         public ObservableCollection<CustomIntegration> CustomIntegrations { get; set; } = new();
 

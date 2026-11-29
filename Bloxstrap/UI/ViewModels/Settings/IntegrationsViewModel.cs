@@ -164,6 +164,18 @@ namespace Bloxstrap.UI.ViewModels.Settings
             set => App.Settings.Prop.ShowDiscordServerButton = value;
         }
 
+        public string DiscordCustomDetails
+        {
+            get => App.Settings.Prop.DiscordCustomDetails;
+            set => App.Settings.Prop.DiscordCustomDetails = value ?? "";
+        }
+
+        public string DiscordCustomState
+        {
+            get => App.Settings.Prop.DiscordCustomState;
+            set => App.Settings.Prop.DiscordCustomState = value ?? "";
+        }
+
         public bool DisableAppPatchEnabled
         {
             get => App.Settings.Prop.UseDisableAppPatch;

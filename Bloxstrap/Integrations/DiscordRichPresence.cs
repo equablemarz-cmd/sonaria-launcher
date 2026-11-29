@@ -8,6 +8,25 @@ namespace Bloxstrap.Integrations
     {
         private const int MaxButtons = 2;
 
+        /// <summary>
+        /// The player's own text for a status line, made to fit what Discord accepts (2 to 128 characters),
+        /// or null to keep the normal text
+        /// </summary>
+        private static string? CustomLine(string? text)
+        {
+            text = text?.Trim();
+
+            if (String.IsNullOrEmpty(text))
+                return null;
+
+            if (text.Length > 128)
+                text = text[..128];
+            else if (text.Length < 2)
+                text = $"{text}\x2800";
+
+            return text;
+        }
+
         private readonly DiscordRpcClient _rpcClient = new(App.DiscordApplicationId);
         private readonly ActivityWatcher _activityWatcher;
         private readonly Queue<Message> _messageQueue = new();
@@ -403,8 +422,8 @@ namespace Bloxstrap.Integrations
 
             _currentPresence = new DiscordRPC.RichPresence
             {
-                Details = universeName,
-                State = status,
+                Details = CustomLine(App.Settings.Prop.DiscordCustomDetails) ?? universeName,
+                State = CustomLine(App.Settings.Prop.DiscordCustomState) ?? status,
                 Timestamps = new Timestamps { Start = timeStarted.ToUniversalTime() },
                 Buttons = GetButtons(),
                 Assets = new Assets
