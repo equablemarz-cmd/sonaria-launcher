@@ -802,7 +802,12 @@ namespace Bloxstrap
             }
 
             // releases can carry other files too, so only ever take the launcher's own executable
+            // KoStrap-….exe from 3.5.0 on. Releases also carry a copy under the old SonariaSoftwareLauncher-….exe
+            // name, which is what 3.4.x and earlier look for
             var asset = releaseInfo.Assets!.FirstOrDefault(x =>
+                x.Name.StartsWith("KoStrap-", StringComparison.OrdinalIgnoreCase)
+                && x.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                ?? releaseInfo.Assets!.FirstOrDefault(x =>
                 x.Name.StartsWith("SonariaSoftwareLauncher-", StringComparison.OrdinalIgnoreCase)
                 && x.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
 

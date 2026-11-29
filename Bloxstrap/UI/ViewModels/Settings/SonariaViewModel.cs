@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Bloxstrap.UI.ViewModels.Settings
 {
     /// <summary>
-    /// Settings Sonaria Software Launcher adds itself: the launch menu's background
+    /// Settings KoStrap adds itself: the launch menu's background
     /// </summary>
     public class SonariaViewModel : NotifyPropertyChangedViewModel
     {

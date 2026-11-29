@@ -14,9 +14,9 @@ namespace Bloxstrap
     public partial class App : Application
     {
 #if QA_BUILD
-        public const string ProjectName = "Sonaria Software Launcher-QA";
+        public const string ProjectName = "KoStrap-QA";
 #else
-        public const string ProjectName = "Sonaria Software Launcher";
+        public const string ProjectName = "KoStrap";
 #endif
         public const string ProjectOwner = "Sonaria Software";
         public const string ProjectRepository = "saberlish/sonaria-launcher";
@@ -220,7 +220,7 @@ namespace Bloxstrap
             return null;
         }
 
-        // Sonaria Software Launcher sends no analytics or crash logs anywhere.
+        // KoStrap sends no analytics or crash logs anywhere.
         // Bloxstrap's metrics endpoints belong to the Bloxstrap project, so these are deliberate no-ops.
         public static void SendStat(string key, string value)
         {
@@ -256,7 +256,7 @@ namespace Bloxstrap
 
             Logger.WriteLine(LOG_IDENT, $"Starting {ProjectName} v{Version}");
 
-            string userAgent = $"SonariaLauncher/{Version}";
+            string userAgent = $"KoStrap/{Version}";
 
             if (IsActionBuild)
             {
@@ -322,6 +322,16 @@ namespace Bloxstrap
                 }
             }
 
+            // an install from before the rename to KoStrap (3.4.x and earlier) is moved over to the new name
+            bool migratingFromOldName = false;
+
+            if (installLocation is null && Sonaria.RenameMigration.Run() is string migratedLocation)
+            {
+                installLocation = migratedLocation;
+                fixInstallLocation = true;
+                migratingFromOldName = true;
+            }
+
             // silently change install location if we detect a portable run
             if (installLocation is null && Directory.GetParent(Paths.Process)?.FullName is string processDir)
             {
@@ -340,13 +350,19 @@ namespace Bloxstrap
                 var installer = new Installer
                 {
                     InstallLocation = installLocation,
-                    IsImplicitInstall = true
+                    IsImplicitInstall = true,
+                    // the migration has already swapped any shortcuts the player had for KoStrap ones
+                    CreateDesktopShortcuts = !migratingFromOldName,
+                    CreateStartMenuShortcuts = !migratingFromOldName
                 };
 
                 if (installer.CheckInstallLocation())
                 {
                     Logger.WriteLine(LOG_IDENT, $"Changing install location to '{installLocation}'");
                     installer.DoInstall();
+
+                    if (migratingFromOldName)
+                        Sonaria.RenameMigration.Finish();
                 }
                 else
                 {
@@ -386,6 +402,13 @@ namespace Bloxstrap
                 Settings.Load();
                 State.Load();
                 FastFlags.Load();
+
+                // the loading window's title was saved with the launcher's old name
+                if (Settings.Prop.BootstrapperTitle == Sonaria.RenameMigration.OldName)
+                {
+                    Settings.Prop.BootstrapperTitle = ProjectName;
+                    Settings.Save();
+                }
 
                 // whatever Sonaria Software last switched off stays off until a newer copy is fetched
                 Sonaria.RemoteConfig.LoadCached();
