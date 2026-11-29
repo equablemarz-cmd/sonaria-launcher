@@ -20,6 +20,18 @@ namespace Bloxstrap.UI.ViewModels.Installer
 
         public ICommand ToggleThemeCommand => new RelayCommand(ToggleTheme);
 
+        public Visibility ShimmerSwapVisibility => Sonaria.ShimmerSwap.IsAvailable ? Visibility.Visible : Visibility.Collapsed;
+
+        public bool ShimmerSwapEnabled
+        {
+            get => App.Settings.Prop.ShimmerSwapEnabled;
+            set
+            {
+                App.Settings.Prop.ShimmerSwapEnabled = value;
+                App.Settings.Save();
+            }
+        }
+
         public Visibility RejoinVisibility => Sonaria.LastServer.Load() is null ? Visibility.Collapsed : Visibility.Visible;
 
         private const string CopyServerLinkDefaultTitle = "Copy current server link";

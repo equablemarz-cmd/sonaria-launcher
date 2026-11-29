@@ -57,6 +57,12 @@
                 </Grid>
 
                 <StackPanel Grid.Row="1" HorizontalAlignment="Center">
+                    <!-- only on a PC that has the personal Shimmer icon swap -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,16" Visibility="{Binding ShimmerSwapVisibility, Mode=OneTime}" ToolTip="Swaps the Shimmer mutation icon for your DNA icon. Close Roblox fully before launching for a change to show.">
+                        <ui:ToggleSwitch IsChecked="{Binding ShimmerSwapEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
+                        <TextBlock Text="Custom Shimmer icon" Margin="8,0,0,0" FontSize="13" VerticalAlignment="Center" />
+                    </StackPanel>
+
                     <ui:Hyperlink Icon="QuestionCircle48" Content="{x:Static resources:Strings.About_Title}" Command="{Binding LaunchAboutCommand, Mode=OneTime}" HorizontalAlignment="Center" />
                     <ui:Hyperlink Icon="PaintBrush24" Content="Switch dark / light" Command="{Binding ToggleThemeCommand, Mode=OneTime}" HorizontalAlignment="Center" />
                     <ui:Hyperlink Icon="Code24" Content="{x:Static resources:Strings.Menu_About_GithubRepository}" NavigateUri="https://github.com/equablemarz-cmd/sonaria-launcher" HorizontalAlignment="Center" />
