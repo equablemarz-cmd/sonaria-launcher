@@ -1,4 +1,4 @@
-# Sonaria Software Launcher: web pages
+# KoStrap: web pages
 
 This branch is published with GitHub Pages at `https://saberlish.github.io/sonaria-launcher/`.
 
