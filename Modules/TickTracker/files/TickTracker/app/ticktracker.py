@@ -51,6 +51,18 @@ SAMPLE_HZ = 20
 SEARCH_FAST = 0.7             # seconds between searches for a bar that has just gone...
 SEARCH_SLOW = 2.0             # ...and once it has been gone for SEARCH_SLOW_AFTER seconds
 SEARCH_SLOW_AFTER = 6.0       # (each search copies the whole game window, a lag spike if done often)
+# From 4.4.0 a search doesn't copy the whole game window if it can help it. Once a bar has
+# healed on the rhythm twice it is the real health bar, and where it sits in the game window
+# is remembered (its "home"). After that a search copies just that spot. The whole window is
+# only copied when the bar has been missing from its home for a while, and then rarely.
+# Before a home is known, the bottom middle of the game (where CoS draws the bar) is tried
+# first, and the whole window at most every FULL_GAP_NO_HOME seconds.
+HOME_TICKS = 2                # heals on the rhythm before a bar's spot is remembered
+FULL_AFTER_HOME_MISS = 20.0   # seconds the bar must be missing from its home before the whole window is searched
+FULL_GAP_HOME = 6.0           # ...and then this long between whole-window searches
+FULL_GAP_NO_HOME = 2.0        # whole-window searches while no home is known yet
+HOME_PEEK = 2.0               # reading a bar somewhere else: how often to check whether the real one is back at home
+NO_BAR_PICTURE_GAP = 120.0    # seconds between saved pictures of a failed search (saving one is slow)
 OVERLAY_PORT = 47615          # OBS Browser Source: http://127.0.0.1:47615/overlay
 LOST_RESET_SECONDS = 8.0      # in Roblox with no health bar this long = menu / new creature -> start fresh
 AWAY_RESET_SECONDS = 900.0    # tabbed out longer than this: the old rhythm isn't worth keeping
@@ -866,6 +878,48 @@ def same_bar(a, b):
     return abs(ax - bx) <= near and abs(ay - by) <= near and abs(ah - bh) <= max(4, 0.3 * max(ah, bh))
 
 
+def area_key(area):
+    return f"{int(area[2])}x{int(area[3])}"
+
+
+def home_region(home, area, mon=None):
+    """The part of the screen to copy when looking for the bar at its remembered spot.
+    home = (x, y, width, height) of the bar inside the game area; area = the game area
+    on the screen. A margin is added all round (the search needs to see the bar's ends),
+    cut to the game area and to the screens (mon). None if too little of it is on screen."""
+    try:
+        rx, ry, w, h = (int(v) for v in home)
+    except Exception:
+        return None
+    if w < 20 or h < 6 or w > 8000 or h > 400:
+        return None
+    pad_x, pad_y = max(40, 3 * h), max(24, 2 * h)
+    left, top = max(area[0], area[0] + rx - pad_x), max(area[1], area[1] + ry - pad_y)
+    right = min(area[0] + area[2], area[0] + rx + w + pad_x)
+    bottom = min(area[1] + area[3], area[1] + ry + h + pad_y)
+    if mon:
+        left, top = max(left, mon["left"]), max(top, mon["top"])
+        right, bottom = min(right, mon["left"] + mon["width"]), min(bottom, mon["top"] + mon["height"])
+    if right - left < w or bottom - top < h + 8:
+        return None
+    return {"left": left, "top": top, "width": right - left, "height": bottom - top}
+
+
+def guess_region(area, mon=None):
+    """Where Creatures of Sonaria draws the health bar: the bottom middle of the game.
+    Tried first while no home is known, because it is about a sixteenth of the window."""
+    ax, ay, aw, ah = area
+    w, h = int(aw * 0.44), int(ah * 0.14)
+    left, top = ax + (aw - w) // 2, ay + ah - h
+    right, bottom = left + w, top + h
+    if mon:
+        left, top = max(left, mon["left"]), max(top, mon["top"])
+        right, bottom = min(right, mon["left"] + mon["width"]), min(bottom, mon["top"] + mon["height"])
+    if right - left < 200 or bottom - top < 50:
+        return None
+    return {"left": left, "top": top, "width": right - left, "height": bottom - top}
+
+
 def search_region(mon, area):
     """Where to search for the health bar: Roblox's own game area when it's known and big
     enough (cut to what is on the screen), otherwise every monitor as before. Searching
@@ -905,6 +959,9 @@ class Reader(threading.Thread):
         self.bar = None                 # (left, top, width, height) of the bar on screen
         self.screen = None              # the area being searched
         self.searches = 0
+        self.full_searches = 0          # searches that copied the whole game window (or every screen)
+        self.band_ticks = 0             # heals on the rhythm read off the bar being read now
+        self.home_note = "not learned yet"
         self.fatal = None
         self.errors = deque(maxlen=50)
         self.beat = time.monotonic()
@@ -936,7 +993,13 @@ class Reader(threading.Thread):
         band = band_geo = None
         last_search = 0.0
         lost_t = None                   # when the bar was last lost (sets how often to search)
-        last_capture = -100.0
+        last_capture = -1000.0
+        last_found_picture = -1000.0
+        last_full = -1000.0             # when the whole window was last copied
+        home_miss = None                # since when the bar has been missing from its home
+        band_home = False               # the bar being read is the one at its home
+        band_area = None                # the game area the bar being read was found in
+        last_peek = 0.0
         f6 = False
         front_t = 0.0
         while not self.stop:
@@ -958,6 +1021,19 @@ class Reader(threading.Thread):
                     fill = C.read_fill(grab(sct, band), band_geo)
                     if fill is None and now - self.last_bar_seen > 1.0:
                         band = None                 # really gone - search for it again
+                if band is not None and not band_home and not self.away and now - last_peek > HOME_PEEK:
+                    # Reading a bar that isn't at the remembered spot (a green panel in a menu,
+                    # most likely). If the real one is back at its home, go to it.
+                    last_peek = now
+                    area = roblox_area()
+                    home = self._home(area)
+                    reg = home_region(home, area, everything) if home else None
+                    if reg is not None:
+                        peek = grab(sct, reg)
+                        geo = C.locate_bar(peek)
+                        if geo is not None and C.read_fill(peek, geo) is not None:
+                            band = None
+                            last_search = -1000.0
                 if band is None:
                     if lost_t is None:
                         lost_t = now
@@ -987,14 +1063,47 @@ class Reader(threading.Thread):
                         if changed:
                             log(f"screens changed: now {everything['width']}x{everything['height']} "
                                 f"at {everything['left']},{everything['top']}")
-                    # search Roblox's own window when it's the one in front, not every monitor
-                    mon = search_region(everything, roblox_area())
-                    self.screen = mon
-                    img = grab(sct, mon)
-                    geo = C.locate_bar(img)
-                    if geo is not None and C.read_fill(img, geo) is not None:
+                    # Look in the cheapest place first: the bar's remembered spot, or the bottom
+                    # middle of the game while there isn't one. The whole window (Roblox's own
+                    # when it's the one in front, not every monitor) is copied only when due.
+                    area = roblox_area()
+                    whole = search_region(everything, area)
+                    self.screen = whole
+                    home = self._home(area)
+                    tries = []
+                    if home:
+                        reg = home_region(home, area, everything)
+                        if reg is not None:
+                            tries.append(("home", reg))
+                    elif area:
+                        reg = guess_region(area, everything)
+                        if reg is not None:
+                            tries.append(("guess", reg))
+                    if not tries:
+                        full_due = now - last_full >= gap
+                    elif home:
+                        full_due = (home_miss is not None and now - home_miss >= FULL_AFTER_HOME_MISS
+                                    and now - last_full >= FULL_GAP_HOME)
+                    else:
+                        full_due = now - last_full >= FULL_GAP_NO_HOME
+                    if full_due:
+                        tries.append(("full", whole))
+                    geo = img = mon = kind = None
+                    for kind, mon in tries:
+                        if kind == "full":
+                            last_full = now
+                            self.full_searches += 1
+                        img = grab(sct, mon)
+                        geo = C.locate_bar(img)
+                        if geo is not None and C.read_fill(img, geo) is not None:
+                            break
+                        geo = None
+                    if home and kind is not None and not (geo is not None and kind == "home"):
+                        if home_miss is None:
+                            home_miss = now
+                    if geo is not None:
                         y0, y1, x0, x1 = geo
-                        key = f"{mon['width']}x{mon['height']}"
+                        key = area_key(area) if area else f"{mon['width']}x{mon['height']}"
                         with self.lock:             # the badge saves these settings from its own thread
                             pool = self.settings.setdefault("bar_w", {}).setdefault(key, [])
                             own = int(x1 - x0 + 1)
@@ -1013,8 +1122,16 @@ class Reader(threading.Thread):
                         band_geo = (m, m + y1 - y0, m, m + x1 - x0)
                         fill = C.read_fill(img, (y0, y1, x0, x1))
                         found = (mon["left"] + x0, mon["top"] + y0, x1 - x0 + 1, y1 - y0 + 1)
+                        band_area = area
+                        band_home = False
+                        if home and area:
+                            band_home = same_bar(found, (area[0] + home[0], area[1] + home[1], home[2], home[3]))
+                        if band_home:
+                            home_miss = None
                         with self.lock:
                             moved = self.bar is not None and not same_bar(self.bar, found)
+                            if moved or self.bar is None:
+                                self.band_ticks = 0
                             self.bar = found
                             self.model.px = 1.0 / max(20, x1 - x0 - 1)
                             self.detector.eps = 0.35 * self.model.px
@@ -1032,9 +1149,12 @@ class Reader(threading.Thread):
                                 self.state = "searching"
                         log(f"health bar found at x={self.bar[0]} y={self.bar[1]}, "
                             f"{self.bar[2]}px wide, {self.bar[3]}px tall, reading {fill * 100:.1f}%"
-                            + ("  (a different bar than before)" if moved else ""))
-                        self._save_picture(img[max(0, y0 - 40):y1 + 40, max(0, x0 - 60):x1 + 60], "bar_found.png")
-                    elif now - last_capture > 20.0:
+                            + ("  (a different bar than before)" if moved else "")
+                            + ("" if band_home else "  (not at its remembered spot)" if home else ""))
+                        if now - last_found_picture > 10.0:
+                            last_found_picture = now
+                            self._save_picture(img[max(0, y0 - 40):y1 + 40, max(0, x0 - 60):x1 + 60], "bar_found.png")
+                    elif kind == "full" and now - last_capture > NO_BAR_PICTURE_GAP:
                         # can't find it: keep a picture of what was searched, for diagnosis
                         last_capture = now
                         h = img.shape[0]
@@ -1047,12 +1167,32 @@ class Reader(threading.Thread):
             self.beat = time.monotonic()
             with self.lock:
                 self._process(now, fill)
+                if band is not None and not band_home and band_area and self.band_ticks >= HOME_TICKS \
+                        and self.bar is not None:
+                    # this bar has healed on the rhythm: it is the real one. Remember its spot.
+                    spot = [int(self.bar[0] - band_area[0]), int(self.bar[1] - band_area[1]),
+                            int(self.bar[2]), int(self.bar[3])]
+                    self.settings.setdefault("home", {})[area_key(band_area)] = spot
+                    band_home = True
+                    home_miss = None
+                    self.dirty = True
+                    self.home_note = f"{spot} in a {area_key(band_area)} game window"
+                    log(f"health bar's spot remembered: {self.home_note}")
             next_t += step
             delay = next_t - time.perf_counter()
             if delay > 0:
                 time.sleep(delay)
             else:
                 next_t = time.perf_counter()
+
+    def _home(self, area):
+        """The remembered spot of the real health bar for a game window this size:
+        (x, y, width, height) inside the game area, or None."""
+        if not area:
+            return None
+        with self.lock:
+            spot = self.settings.get("home", {}).get(area_key(area))
+        return tuple(spot) if spot else None
 
     def _save_picture(self, arr, name):
         try:
@@ -1097,6 +1237,8 @@ class Reader(threading.Thread):
         for (t0, d, before, after) in self.detector.feed(now, fill):
             if d > 0:
                 res = m.on_rise(t0, d, before, after)
+                if res == "natural":
+                    self.band_ticks += 1
                 if res in ("natural", "relocked", "locked", "tentative"):
                     self.flash_until = now + 0.35
             else:
@@ -1122,7 +1264,8 @@ class Reader(threading.Thread):
             backed = "backed up by ticks seen this session" if m.trusted else "not yet backed up by ticks this session"
             lines = [
                 f"TickTracker {VERSION} (basic) debug report  {time.strftime('%Y-%m-%d %H:%M:%S')}",
-                f"screen searched: {self.screen}   searches so far: {self.searches}",
+                f"screen searched: {self.screen}   searches so far: {self.searches} "
+                f"({self.full_searches} of the whole window)   bar's remembered spot: {self.home_note}",
                 f"health bar: {self.bar}   reading: {self.fill}   state: {self.state}   tabbed out: {self.away}",
                 f"tick gap: {m.period:.3f}s  ({backed})  measured gaps: {[round(i, 2) for i in m.intervals]}",
                 f"rhythm confirmed by a tick: {m.confirmed}   expected ticks that never came: {m.misses}",
@@ -1280,6 +1423,10 @@ def load_settings():
         keep["combat_alert"] = s["combat_alert"]
     if isinstance(s.get("known_sizes"), list):
         keep["known_sizes"] = [k for k in s["known_sizes"] if isinstance(k, (int, float))]
+    home = s.get("home")
+    if isinstance(home, dict) and all(isinstance(v, list) and len(v) == 4 and all(
+            isinstance(n, int) and not isinstance(n, bool) and -100 <= n <= 20000 for n in v) for v in home.values()):
+        keep["home"] = home
     bw = s.get("bar_w")
     if isinstance(bw, dict) and all(isinstance(v, list) and all(
             isinstance(n, int) and 20 <= n <= 8000 for n in v) for v in bw.values()):

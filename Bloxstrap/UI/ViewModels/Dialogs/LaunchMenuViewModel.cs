@@ -71,7 +71,8 @@ namespace Bloxstrap.UI.ViewModels.Installer
             });
         }
 
-        private void CopyServerLink()
+        // async so the wait between tries never holds the window up
+        private async void CopyServerLink()
         {
             const string LOG_IDENT = "LaunchMenuViewModel::CopyServerLink";
 
@@ -97,7 +98,7 @@ namespace Bloxstrap.UI.ViewModels.Installer
                     }
                     else
                     {
-                        Thread.Sleep(100);
+                        await Task.Delay(100);
                     }
                 }
             }

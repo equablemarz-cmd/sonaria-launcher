@@ -135,8 +135,7 @@ namespace Bloxstrap
 
             ActivityWatcher?.Start();
 
-            while (Utilities.GetProcessesSafe().Any(x => x.Id == _watcherData.ProcessId))
-                await Task.Delay(1000);
+            await WaitForRobloxToClose(_watcherData.ProcessId);
 
             if (_watcherData.AutoclosePids is not null)
             {
@@ -146,6 +145,53 @@ namespace Bloxstrap
 
             if (App.LaunchSettings.TestModeFlag.Active)
                 Process.Start(Paths.Process, "-settings -testmode");
+        }
+
+        /// <summary>
+        /// Waits until Roblox has closed. Windows tells us the moment it does, so nothing has to be checked
+        /// while you play. (It used to list every program running on the PC once a second for as long as
+        /// Roblox was open, which is a small burst of work each time.)
+        /// </summary>
+        private static async Task WaitForRobloxToClose(int pid)
+        {
+            const string LOG_IDENT = "Watcher::WaitForRobloxToClose";
+
+            try
+            {
+                using var process = Process.GetProcessById(pid);
+                await process.WaitForExitAsync();
+                return;
+            }
+            catch (ArgumentException)
+            {
+                // it has already closed
+                return;
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Could not wait on Roblox directly ({ex.GetType().Name}), checking every few seconds instead");
+            }
+
+            while (IsRunning(pid))
+                await Task.Delay(3000);
+        }
+
+        private static bool IsRunning(int pid)
+        {
+            try
+            {
+                using var process = Process.GetProcessById(pid);
+                return !process.HasExited;
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
+            catch (Exception)
+            {
+                // can't tell (no access to it): fall back to looking through the list of running programs
+                return Utilities.GetProcessesSafe().Any(x => x.Id == pid);
+            }
         }
 
         public void Dispose()
