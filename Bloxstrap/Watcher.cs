@@ -52,6 +52,18 @@ namespace Bloxstrap
             if (_watcherData is null)
                 throw new Exception("Watcher data is invalid");
 
+            // everything the watcher does (reading Roblox's log, counting kills, Discord status) can wait
+            // a moment, so it gives way to the game whenever the processor is busy
+            try
+            {
+                using var self = Process.GetCurrentProcess();
+                self.PriorityClass = ProcessPriorityClass.BelowNormal;
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Could not lower the watcher's priority ({ex.GetType().Name}), carrying on");
+            }
+
             // TickTracker needs to know when Creatures of Sonaria is joined or left, which comes from the activity watcher
             bool tickTrackerOn = App.Settings.Prop.TickTrackerEnabled && Sonaria.RemoteConfig.TickTrackerAllowed;
             bool tickTrackerNeedsActivity = tickTrackerOn && App.Settings.Prop.TickTrackerOnlyInCos;

@@ -67,6 +67,18 @@ namespace Bloxstrap.Sonaria
                     });
 
                     App.Logger.WriteLine(LOG_IDENT, $"Started (PID {_process?.Id})");
+
+                    // the tools give way to the game: if the processor is busy, Roblox goes first.
+                    // this is the module's own program only, nothing here touches Roblox
+                    try
+                    {
+                        if (_process is not null && !_process.HasExited)
+                            _process.PriorityClass = ProcessPriorityClass.BelowNormal;
+                    }
+                    catch (Exception ex)
+                    {
+                        App.Logger.WriteLine(LOG_IDENT, $"Could not lower its priority ({ex.GetType().Name}), carrying on");
+                    }
                 }
             }
             catch (Exception ex)

@@ -40,6 +40,14 @@ namespace Bloxstrap.Sonaria
             return values;
         }
 
+        // working space kept between looks (each look is made on the kill tracker's one thread), so
+        // four looks a second don't mean several megabytes of new memory a second
+        [ThreadStatic]
+        private static bool[]? _goldScratch;
+
+        [ThreadStatic]
+        private static bool[]? _seenScratch;
+
         private readonly struct Box
         {
             public readonly int X, Y, W, H;
@@ -62,7 +70,15 @@ namespace Bloxstrap.Sonaria
                 return 0;
 
             // 1. gold or not
-            var gold = new bool[width * height];
+            int count = width * height;
+
+            if (_goldScratch is null || _seenScratch is null || _goldScratch.Length < count)
+            {
+                _goldScratch = new bool[count];
+                _seenScratch = new bool[count];
+            }
+
+            bool[] gold = _goldScratch;
             int goldCount = 0;
 
             for (int y = 0; y < height; y++)
@@ -73,13 +89,15 @@ namespace Bloxstrap.Sonaria
                 {
                     int p = row + x * 4;
 
-                    if (Math.Abs(bgra[p + 2] - GoldR) < Tolerance
+                    bool isGold = Math.Abs(bgra[p + 2] - GoldR) < Tolerance
                         && Math.Abs(bgra[p + 1] - GoldG) < Tolerance
-                        && Math.Abs(bgra[p] - GoldB) < Tolerance)
-                    {
-                        gold[y * width + x] = true;
+                        && Math.Abs(bgra[p] - GoldB) < Tolerance;
+
+                    // every cell is written, so nothing is left over from the look before
+                    gold[y * width + x] = isGold;
+
+                    if (isGold)
                         goldCount++;
-                    }
                 }
             }
 
@@ -88,10 +106,12 @@ namespace Bloxstrap.Sonaria
 
             // 2. separate gold shapes (letters), touching corners counting as joined
             var letters = new List<Box>();
-            var seen = new bool[width * height];
+            bool[] seen = _seenScratch;
+            Array.Clear(seen, 0, count);
+
             var stack = new Stack<int>();
 
-            for (int start = 0; start < gold.Length; start++)
+            for (int start = 0; start < count; start++)
             {
                 if (!gold[start] || seen[start])
                     continue;
