@@ -11,7 +11,7 @@ namespace Bloxstrap.Sonaria
             Name = "TickTracker",
             Version = "4.3.1",
             DownloadUrl = $"https://github.com/{App.ProjectRepository}/releases/download/ticktracker-4.3.1/TickTracker-4.3.1.zip",
-            Sha256 = "b411a6b4e97ba18d10dd026ceff7e5af32c505eb68e57f180177d54a0f80cd29",
+            Sha256 = "6eba52f32b7b218fdd3969be9021b6ab050133c8dd052d033c10c2f7a82f07c8",
             EntryPoint = @"TickTracker\TickTracker.exe",
             SingleInstanceMutex = "TickTracker_single_instance"
         };
@@ -22,7 +22,7 @@ namespace Bloxstrap.Sonaria
             Name = "Damage Counter",
             Version = "1.0.5",
             DownloadUrl = $"https://github.com/{App.ProjectRepository}/releases/download/damagecounter-1.0.5/DamageCounter-1.0.5.zip",
-            Sha256 = "df5a4ea020f62a1177f94c92219c63339e6e7a7fd39427bfd65d1b5c0e726beb",
+            Sha256 = "f3ad4ad9aac1d8e80c4b03f16f22f0bb2b136a947d272f4b0802d3e28f88a50e",
             EntryPoint = @"DamageCounter\DamageCounter.exe",
             SingleInstanceMutex = "DamageCounter_single_instance"
         };
