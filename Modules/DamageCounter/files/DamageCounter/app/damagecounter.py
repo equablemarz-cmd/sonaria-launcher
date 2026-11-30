@@ -29,7 +29,7 @@ import dccore
 import dcpanel
 import dcwin as W
 
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 # Pictures of the game per second: 10, the speed 1.0.0 looked at. 1.0.1-1.0.3 looked 20
 # times a second, and grabbing the screen that often could make it flash on some PCs.
 CAPTURE_HZ = 10
@@ -37,7 +37,9 @@ CAPTURE_HZ = 10
 # So while nothing is going on (no combat timer, no red numbers in view) it looks only
 # IDLE_HZ times a second, and goes back to CAPTURE_HZ the moment it sees either - and
 # stays there until FAST_HOLD seconds after the last one. Fights are read exactly as before.
-IDLE_HZ = 5
+# (5 in 1.0.5; 3 from 1.0.6. One sighting of the timer or of a red number is enough to go
+# back to full speed, so the first hit of a fight is at most a seventh of a second later to be seen.)
+IDLE_HZ = 3
 FAST_HOLD = 3.0
 IS_WIN = sys.platform == "win32"
 DEBUG = "--debug" in sys.argv

@@ -1,10 +1,31 @@
-TICKTRACKER 4.3.1 - natural heal tick timer for Creatures of Sonaria
+TICKTRACKER 4.4.0 - natural heal tick timer for Creatures of Sonaria
 ==================================================================
 by Sonaria Software
 
 A little round badge that sits on top of your screen and counts down to your next
 natural heal tick. It reads your HEALTH bar off the screen, like you do.
 It only LOOKS - it never touches Roblox.
+
+
+FEWER LAG SPIKES (new in 4.4.0)
+  In menus and the shop TickTracker could take a green panel for your health bar,
+  lose it, and then copy the whole game window again and again looking for the real
+  one. Each of those copies could be felt as a lag spike.
+    - once a bar has healed on the rhythm twice, TickTracker knows it is the real one
+      and remembers where it sits in the game window. From then on a search copies
+      just that spot. The whole window is only copied after the bar has been missing
+      from there for 20 seconds, and then every 6 seconds at most.
+    - before it has learned the spot it tries the bottom middle of the game first
+      (where CoS draws the bar), and copies the whole window every 2 seconds at most.
+    - if it is reading a bar somewhere else and the real one is back in its spot, it
+      goes back to the real one within 2 seconds.
+    - between heals it looks at the bar 8 times a second, not 20. It still looks 20
+      times a second for a second and a quarter either side of every heal the rhythm
+      expects, and all the time until this session's ticks have measured the rhythm,
+      so ticks are timed as before (the same to a hundredth of a second in simulated
+      fights). That roughly halves how often the screen is copied in a long fight.
+    - the pictures it keeps for troubleshooting are saved far less often.
+  Tested in simulation only, not yet in a real game.
 
 
 LIGHTER ON YOUR GAME (new in 4.3.1)

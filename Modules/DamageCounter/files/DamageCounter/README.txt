@@ -1,4 +1,4 @@
-DAMAGE COUNTER 1.0.5 - Creatures of Sonaria
+DAMAGE COUNTER 1.0.6 - Creatures of Sonaria
 =========================================
 by Sonaria Software
 
@@ -18,6 +18,11 @@ current fight.
     view) it looks only 5 times a second, because each look copies the whole game
     area and the game can feel that as a tiny hitch. The moment a red number or the
     combat timer shows it is back to 10, so fights are read exactly as before.
+  - New in 1.0.6: that quiet-time rate is now 3 times a second, and the counter keeps
+    its picture work to two processor cores, so it never grabs the whole processor
+    for an instant. What it reads from a picture is exactly the same as before.
+    It is still the heaviest of the tools in a fight (each look copies the whole
+    game area), so if your game stutters with it on, try a fight with it off.
 
 It only LOOKS. While Roblox is the window in front, it reads the game area off the
 screen (like a screenshot), finds your red damage numbers and reads them. It takes a

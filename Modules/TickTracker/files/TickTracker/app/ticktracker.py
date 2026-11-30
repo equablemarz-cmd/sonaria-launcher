@@ -42,12 +42,19 @@ except Exception:                 # the alert is an extra: the tick timer must s
     ttalert = None
     _alert_import_error = traceback.format_exc()
 
-VERSION = "4.3.1"
+VERSION = "4.4.0"
 # Looks at the health bar per second. Up to 4.3.0 this was 60, but every look makes Windows
 # hand over a copy of the screen, and doing that 60 times a second could make the game
 # micro-stutter. The badge shows whole seconds and heals are timed from the clock, not by
 # counting looks, so 20 is plenty.
 SAMPLE_HZ = 20
+# From 4.4.0 it only looks that often when it matters: until this session's own ticks have
+# measured the rhythm, and for BEAT_WINDOW seconds either side of every heal the rhythm
+# expects. In between, the only thing to see is damage and off-beat heals, which don't
+# move the countdown, so CALM_HZ looks a second are enough. That roughly halves how
+# often the screen is copied in a long fight, with the ticks themselves timed as before.
+CALM_HZ = 8
+BEAT_WINDOW = 1.25
 SEARCH_FAST = 0.7             # seconds between searches for a bar that has just gone...
 SEARCH_SLOW = 2.0             # ...and once it has been gone for SEARCH_SLOW_AFTER seconds
 SEARCH_SLOW_AFTER = 6.0       # (each search copies the whole game window, a lag spike if done often)
@@ -961,6 +968,7 @@ class Reader(threading.Thread):
         self.searches = 0
         self.full_searches = 0          # searches that copied the whole game window (or every screen)
         self.band_ticks = 0             # heals on the rhythm read off the bar being read now
+        self.looks = [0, 0]             # looks made at the calm rate, at the full rate
         self.home_note = "not learned yet"
         self.fatal = None
         self.errors = deque(maxlen=50)
@@ -1012,6 +1020,7 @@ class Reader(threading.Thread):
                     if away != self.away:
                         log("tabbed out of Roblox - countdown keeps running" if away else "back in Roblox")
                         lost_t = None               # just back: search quickly again
+                        home_miss = None            # ...at the bar's remembered spot first, not the whole window
                     self.away = away
             if f6_pressed():                        # F6
                 self.resync = True
@@ -1178,12 +1187,30 @@ class Reader(threading.Thread):
                     self.dirty = True
                     self.home_note = f"{spot} in a {area_key(band_area)} game window"
                     log(f"health bar's spot remembered: {self.home_note}")
-            next_t += step
+                pace = self._pace(now, fill)
+            self.looks[pace == step] += 1
+            next_t += pace
             delay = next_t - time.perf_counter()
             if delay > 0:
                 time.sleep(delay)
             else:
                 next_t = time.perf_counter()
+
+    def _pace(self, now, fill):
+        """Seconds until the next look at the bar (called with the lock held): the full
+        rate, or the calm one when no heal is due (see CALM_HZ)."""
+        fast = 1.0 / SAMPLE_HZ
+        m = self.model
+        try:
+            if fill is None or not m.trusted or not m.tracks:
+                return fast
+            for r in m.tracks:
+                since = (now - r.at(r.last_n)) % r.period
+                if min(since, r.period - since) <= BEAT_WINDOW + 1.0 / CALM_HZ:
+                    return fast
+            return 1.0 / CALM_HZ
+        except Exception:
+            return fast
 
     def _home(self, area):
         """The remembered spot of the real health bar for a game window this size:
@@ -1266,6 +1293,7 @@ class Reader(threading.Thread):
                 f"TickTracker {VERSION} (basic) debug report  {time.strftime('%Y-%m-%d %H:%M:%S')}",
                 f"screen searched: {self.screen}   searches so far: {self.searches} "
                 f"({self.full_searches} of the whole window)   bar's remembered spot: {self.home_note}",
+                f"looks at the bar: {self.looks[1]} at {SAMPLE_HZ} a second, {self.looks[0]} at {CALM_HZ} a second",
                 f"health bar: {self.bar}   reading: {self.fill}   state: {self.state}   tabbed out: {self.away}",
                 f"tick gap: {m.period:.3f}s  ({backed})  measured gaps: {[round(i, 2) for i in m.intervals]}",
                 f"rhythm confirmed by a tick: {m.confirmed}   expected ticks that never came: {m.misses}",

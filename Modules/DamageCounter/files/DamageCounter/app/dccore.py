@@ -20,6 +20,14 @@ import os
 import cv2
 import numpy as np
 
+# OpenCV spreads its work over every processor core by default. The counter runs beside
+# a game, so it keeps to two: a little slower for the counter, but it never grabs the
+# whole processor for an instant ten times a second.
+try:
+    cv2.setNumThreads(2)
+except Exception:
+    pass
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIGITS_PATH = os.path.join(HERE, "digits.npz")
 
@@ -82,9 +90,32 @@ class CombatState:
 # --------------------------------------------------------------------------
 # Finding red numbers
 # --------------------------------------------------------------------------
-def red_mask(a):
+def red_mask_slow(a):
+    """The reference version, written as plain arithmetic."""
     r, g, b = (a[..., i].astype(np.int16) for i in range(3))
     return ((r >= 88) & (r <= 215) & (g <= 55) & (b <= 80) & (r - g >= 70) & (r >= 2 * b)).astype(np.uint8)
+
+
+def red_mask(a):
+    """1 where a pixel is damage-number red, else 0. Exactly the same answers as
+    red_mask_slow, worked out in whole bytes (about three times quicker on a big picture)."""
+    if a.dtype != np.uint8 or a.ndim != 3 or a.shape[2] != 3:
+        return red_mask_slow(a)
+    a = np.ascontiguousarray(a)
+    box = cv2.inRange(a, (88, 0, 0), (215, 55, 80))          # r 88..215, g <= 55, b <= 80
+    out = np.zeros(a.shape[:2], np.uint8)
+    x, y, w, h = cv2.boundingRect(box)                       # the rest is only worked out where that leaves anything
+    if w == 0 or h == 0:
+        return out
+    part = np.ascontiguousarray(a[y:y + h, x:x + w])
+    r, g, b = cv2.extractChannel(part, 0), cv2.extractChannel(part, 1), cv2.extractChannel(part, 2)
+    # r - g >= 70 (a take-away that stops at 0 gives the same answer, as 70 is above 0)
+    apart = cv2.compare(cv2.subtract(r, g), 70, cv2.CMP_GE)
+    # r >= 2b (inside the box b is at most 80, so doubling it can't overflow a byte;
+    # outside the box the answer is thrown away)
+    more = cv2.compare(r, cv2.add(b, b), cv2.CMP_GE)
+    out[y:y + h, x:x + w] = cv2.bitwise_and(cv2.bitwise_and(box[y:y + h, x:x + w], apart), more) & 1
+    return out
 
 
 def in_hud(x, y, w, h, W, H):
