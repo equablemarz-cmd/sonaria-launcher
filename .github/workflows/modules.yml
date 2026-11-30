@@ -1,0 +1,66 @@
+name: Module release
+
+# Pushing a tag named ticktracker-<version> or damagecounter-<version> builds that module's zip
+# (the previous release's zip with the files under Modules/<name>/files put over the top) and
+# publishes it as a pre-release. See Modules/README.md.
+on:
+  push:
+    tags: ['ticktracker-*', 'damagecounter-*']
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Build the module zip
+      id: build
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ github.ref_name }}
+      run: |
+        set -euo pipefail
+
+        case "$TAG" in
+          ticktracker-*) dir=Modules/TickTracker ;;
+          damagecounter-*) dir=Modules/DamageCounter ;;
+          *) echo "unknown module tag $TAG"; exit 1 ;;
+        esac
+
+        version="${TAG#*-}"
+        title=$(jq -r .title "$dir/module.json")
+        asset=$(jq -r .asset "$dir/module.json")
+        main=$(jq -r .main "$dir/module.json")
+        base_tag=$(jq -r .base_tag "$dir/module.json")
+        base_asset=$(jq -r .base_asset "$dir/module.json")
+        base_sha=$(jq -r .base_sha256 "$dir/module.json")
+
+        # the tag has to match the version written in the module itself
+        grep -q "^VERSION = \"$version\"" "$dir/files/$main" || { echo "$main is not version $version"; exit 1; }
+
+        mkdir base
+        gh release download "$base_tag" -R "$GITHUB_REPOSITORY" -p "$base_asset" -D base
+        echo "$base_sha  base/$base_asset" | sha256sum -c -
+
+        zip="$asset-$version.zip"
+        python3 Scripts/build_module.py "base/$base_asset" "$dir/files" "$zip"
+
+        hash=$(sha256sum "$zip" | cut -d' ' -f1)
+        { cat "$dir/notes.md"; printf '\nSHA-256 of `%s`: `%s`\n' "$zip" "$hash"; } > release-notes.md
+
+        echo "zip=$zip" >> "$GITHUB_OUTPUT"
+        echo "name=$title $version" >> "$GITHUB_OUTPUT"
+        echo "Built $zip ($hash)"
+
+    - name: Create release
+      uses: softprops/action-gh-release@v2
+      with:
+        files: ${{ steps.build.outputs.zip }}
+        name: ${{ steps.build.outputs.name }}
+        body_path: release-notes.md
+        fail_on_unmatched_files: true
+        prerelease: true

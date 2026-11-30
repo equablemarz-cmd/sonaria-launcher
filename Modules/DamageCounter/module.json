@@ -1,0 +1,8 @@
+{
+  "title": "Damage Counter",
+  "asset": "DamageCounter",
+  "main": "DamageCounter/app/damagecounter.py",
+  "base_tag": "damagecounter-1.0.4",
+  "base_asset": "DamageCounter-1.0.4.zip",
+  "base_sha256": "664f6649f559603e6b72ff4b5999e0f90ecf7a2a6791cbf5100b79fdb80f6456"
+}

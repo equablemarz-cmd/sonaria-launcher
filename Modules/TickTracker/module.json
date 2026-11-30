@@ -1,0 +1,8 @@
+{
+  "title": "TickTracker",
+  "asset": "TickTracker",
+  "main": "TickTracker/app/ticktracker.py",
+  "base_tag": "ticktracker-4.3.0",
+  "base_asset": "TickTracker-4.3.0.zip",
+  "base_sha256": "672cdb32a07663fc6e4fa04ad182f07d825e81876426212af8348a693db13d70"
+}
