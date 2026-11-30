@@ -51,7 +51,7 @@ namespace Bloxstrap.UI.ViewModels.Settings
 
         public bool HasKillSound => !String.IsNullOrEmpty(App.Settings.Prop.KillSoundPath);
 
-        public string KillSoundName => HasKillSound ? Path.GetFileName(App.Settings.Prop.KillSoundPath) : "KoStrap's own sound";
+        public string KillSoundName => HasKillSound ? Path.GetFileName(App.Settings.Prop.KillSoundPath) : "No sound chosen";
 
         public Visibility KillSoundChosenVisibility => HasKillSound ? Visibility.Visible : Visibility.Collapsed;
 
@@ -81,7 +81,16 @@ namespace Bloxstrap.UI.ViewModels.Settings
             KillSoundChanged();
         }
 
-        private void TestKillSound() => Sonaria.KillSound.Play(App.Settings.Prop.KillSoundPath, App.Settings.Prop.KillSoundVolume);
+        private void TestKillSound()
+        {
+            if (!Sonaria.KillSound.IsUsable(App.Settings.Prop.KillSoundPath))
+            {
+                Frontend.ShowMessageBox("Choose a sound file first (mp3 or wav, up to 5 MB).", MessageBoxImage.Information);
+                return;
+            }
+
+            Sonaria.KillSound.Play(App.Settings.Prop.KillSoundPath, App.Settings.Prop.KillSoundVolume);
+        }
 
         private void KillSoundChanged()
         {

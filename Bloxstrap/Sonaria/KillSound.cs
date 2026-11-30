@@ -4,7 +4,7 @@ using System.Windows.Threading;
 namespace Bloxstrap.Sonaria
 {
     /// <summary>
-    /// Plays the kill sound: KoStrap's own, or a sound file the player chose in settings.
+    /// Plays the kill sound: a sound file the player chose in settings. There is no built-in sound.
     /// It only plays a sound on this PC. Nothing here touches Roblox.
     /// </summary>
     public static class KillSound
@@ -12,8 +12,6 @@ namespace Bloxstrap.Sonaria
         public const long MaxBytes = 5 * 1024 * 1024;
 
         public const string FileFilter = "Sounds|*.mp3;*.wav";
-
-        private const string DefaultResource = "Sonaria.KillSound.wav";
 
         // sounds still playing at once before the oldest is cut off (kills can't come faster than every 2 seconds)
         private const int MaxPlaying = 3;
@@ -55,10 +53,10 @@ namespace Bloxstrap.Sonaria
         }
 
         /// <summary>
-        /// Plays the chosen sound file, or KoStrap's own if there isn't one (or it has gone missing)
+        /// Plays the chosen sound file. Does nothing if there isn't one (or it has gone missing)
         /// </summary>
         /// <param name="volume">0 to 100</param>
-        public static void Play(string? customPath, int volume)
+        public static void Play(string? file, int volume)
         {
             const string LOG_IDENT = "KillSound::Play";
 
@@ -67,9 +65,7 @@ namespace Bloxstrap.Sonaria
                 if (volume <= 0)
                     return;
 
-                string? file = IsUsable(customPath) ? customPath : EnsureDefault();
-
-                if (file is null)
+                if (file is null || !IsUsable(file))
                     return;
 
                 double level = Math.Clamp(volume, 0, 100) / 100.0;
@@ -81,27 +77,6 @@ namespace Bloxstrap.Sonaria
                 App.Logger.WriteLine(LOG_IDENT, "Could not play the kill sound");
                 App.Logger.WriteException(LOG_IDENT, ex);
             }
-        }
-
-        /// <summary>
-        /// KoStrap's own sound is kept inside the launcher, and written out as a file the first time it's needed
-        /// </summary>
-        private static string? EnsureDefault()
-        {
-            string folder = Paths.Initialized ? Path.Combine(Paths.Base, "Sounds") : Path.Combine(Path.GetTempPath(), "KoStrap");
-            string location = Path.Combine(folder, "KillSound.wav");
-
-            using Stream stream = Resource.GetStream(DefaultResource);
-
-            if (File.Exists(location) && new FileInfo(location).Length == stream.Length)
-                return location;
-
-            Directory.CreateDirectory(folder);
-
-            using (var file = new FileStream(location, FileMode.Create, FileAccess.Write, FileShare.Read))
-                stream.CopyTo(file);
-
-            return location;
         }
 
         private static Dispatcher GetDispatcher()

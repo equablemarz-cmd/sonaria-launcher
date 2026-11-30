@@ -53,12 +53,12 @@ namespace Bloxstrap.Models.Persistable
         public bool DamageCounterEnabled { get; set; } = true;
 
         /// <summary>
-        /// A sound played each time the kill tracker sees KILL CONFIRMED
+        /// A sound played each time the kill tracker sees KILL CONFIRMED. Off until the user switches it on.
         /// </summary>
-        public bool KillSoundEnabled { get; set; } = true;
+        public bool KillSoundEnabled { get; set; } = false;
 
         /// <summary>
-        /// A sound file (mp3 or wav) the user chose as their kill sound. Empty for KoStrap's own.
+        /// The sound file (mp3 or wav) the user chose as their kill sound. Empty for none: there is no built-in sound.
         /// </summary>
         public string KillSoundPath { get; set; } = "";
 

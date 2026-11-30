@@ -52,14 +52,14 @@
 
             <controls:OptionControl
                 Header="Kill sound"
-                Description="Plays a sound on your PC each time KILL CONFIRMED shows in CoS, a moment after the banner appears. It uses the same look at the game as the kill leaderboard, so it only works while Roblox is the window in front. Changes apply the next time you launch."
+                Description="Plays a sound of your choice on your PC each time KILL CONFIRMED shows in CoS, a moment after the banner appears. Off until you switch it on and choose a sound. It uses the same look at the game as the kill leaderboard, so it only works while Roblox is the window in front. Changes apply the next time you launch."
                 x:Name="KillSoundOption">
                 <ui:ToggleSwitch IsChecked="{Binding KillSoundEnabled, Mode=TwoWay}" />
             </controls:OptionControl>
 
             <controls:OptionControl
                 Header="Sound"
-                Description="Use KoStrap&apos;s own sound, or choose an mp3 or wav file of your own (up to 5 MB). Your file stays on your PC."
+                Description="Choose an mp3 or wav file of your own (up to 5 MB). There is no built-in sound, and your file stays on your PC."
                 IsEnabled="{Binding InnerContent.IsChecked, ElementName=KillSoundOption, Mode=OneWay}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Margin="0,0,12,0" MaxWidth="200" VerticalAlignment="Center" Text="{Binding KillSoundName, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
