@@ -70,12 +70,12 @@ namespace Bloxstrap.Sonaria
                 return 0;
 
             // 1. gold or not
-            int count = width * height;
+            int cells = width * height;
 
-            if (_goldScratch is null || _seenScratch is null || _goldScratch.Length < count)
+            if (_goldScratch is null || _seenScratch is null || _goldScratch.Length < cells)
             {
-                _goldScratch = new bool[count];
-                _seenScratch = new bool[count];
+                _goldScratch = new bool[cells];
+                _seenScratch = new bool[cells];
             }
 
             bool[] gold = _goldScratch;
@@ -107,11 +107,11 @@ namespace Bloxstrap.Sonaria
             // 2. separate gold shapes (letters), touching corners counting as joined
             var letters = new List<Box>();
             bool[] seen = _seenScratch;
-            Array.Clear(seen, 0, count);
+            Array.Clear(seen, 0, cells);
 
             var stack = new Stack<int>();
 
-            for (int start = 0; start < count; start++)
+            for (int start = 0; start < cells; start++)
             {
                 if (!gold[start] || seen[start])
                     continue;
