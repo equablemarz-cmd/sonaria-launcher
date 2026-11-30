@@ -9,9 +9,9 @@ namespace Bloxstrap.Sonaria
         {
             Id = "TickTracker",
             Name = "TickTracker",
-            Version = "4.3.1",
-            DownloadUrl = $"https://github.com/{App.ProjectRepository}/releases/download/ticktracker-4.3.1/TickTracker-4.3.1.zip",
-            Sha256 = "6eba52f32b7b218fdd3969be9021b6ab050133c8dd052d033c10c2f7a82f07c8",
+            Version = "4.4.0",
+            DownloadUrl = $"https://github.com/{App.ProjectRepository}/releases/download/ticktracker-4.4.0/TickTracker-4.4.0.zip",
+            Sha256 = "8a64941bbbf8cfee368dc942499e41625cb21ea5a0b89a76449c494cdfe1e094",
             EntryPoint = @"TickTracker\TickTracker.exe",
             SingleInstanceMutex = "TickTracker_single_instance"
         };
@@ -20,9 +20,9 @@ namespace Bloxstrap.Sonaria
         {
             Id = "DamageCounter",
             Name = "Damage Counter",
-            Version = "1.0.5",
-            DownloadUrl = $"https://github.com/{App.ProjectRepository}/releases/download/damagecounter-1.0.5/DamageCounter-1.0.5.zip",
-            Sha256 = "f3ad4ad9aac1d8e80c4b03f16f22f0bb2b136a947d272f4b0802d3e28f88a50e",
+            Version = "1.0.6",
+            DownloadUrl = $"https://github.com/{App.ProjectRepository}/releases/download/damagecounter-1.0.6/DamageCounter-1.0.6.zip",
+            Sha256 = "5f2efd06797999347fb552fd2f0cf98c1b3ad8978144d150edc1e2ff1ac9a684",
             EntryPoint = @"DamageCounter\DamageCounter.exe",
             SingleInstanceMutex = "DamageCounter_single_instance"
         };
