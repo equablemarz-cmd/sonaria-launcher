@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Bloxstrap.UI.ViewModels.Settings
 {
     /// <summary>
-    /// Settings KoStrap adds itself: the launch menu's background
+    /// Settings KoStrap adds itself: the launch menu's background and the kill sound
     /// </summary>
     public class SonariaViewModel : NotifyPropertyChangedViewModel
     {
@@ -24,6 +24,71 @@ namespace Bloxstrap.UI.ViewModels.Settings
         public string BackgroundName => HasBackground ? Path.GetFileName(App.Settings.Prop.LaunchMenuBackground) : "";
 
         public Visibility BackgroundChosenVisibility => HasBackground ? Visibility.Visible : Visibility.Collapsed;
+
+        public ICommand ChooseKillSoundCommand => new RelayCommand(ChooseKillSound);
+
+        public ICommand RemoveKillSoundCommand => new RelayCommand(RemoveKillSound);
+
+        public ICommand TestKillSoundCommand => new RelayCommand(TestKillSound);
+
+        public bool KillSoundEnabled
+        {
+            get => App.Settings.Prop.KillSoundEnabled;
+            set => App.Settings.Prop.KillSoundEnabled = value;
+        }
+
+        public double KillSoundVolume
+        {
+            get => App.Settings.Prop.KillSoundVolume;
+            set
+            {
+                App.Settings.Prop.KillSoundVolume = (int)Math.Round(Math.Clamp(value, 0, 100));
+                OnPropertyChanged(nameof(KillSoundVolumeLabel));
+            }
+        }
+
+        public string KillSoundVolumeLabel => $"{App.Settings.Prop.KillSoundVolume}%";
+
+        public bool HasKillSound => !String.IsNullOrEmpty(App.Settings.Prop.KillSoundPath);
+
+        public string KillSoundName => HasKillSound ? Path.GetFileName(App.Settings.Prop.KillSoundPath) : "KoStrap's own sound";
+
+        public Visibility KillSoundChosenVisibility => HasKillSound ? Visibility.Visible : Visibility.Collapsed;
+
+        private void ChooseKillSound()
+        {
+            var dialog = new OpenFileDialog
+            {
+                Filter = Sonaria.KillSound.FileFilter
+            };
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            if (!Sonaria.KillSound.IsUsable(dialog.FileName))
+            {
+                Frontend.ShowMessageBox("That file can't be used as a kill sound. Pick an mp3 or wav file smaller than 5 MB.", MessageBoxImage.Warning);
+                return;
+            }
+
+            App.Settings.Prop.KillSoundPath = dialog.FileName;
+            KillSoundChanged();
+        }
+
+        private void RemoveKillSound()
+        {
+            App.Settings.Prop.KillSoundPath = "";
+            KillSoundChanged();
+        }
+
+        private void TestKillSound() => Sonaria.KillSound.Play(App.Settings.Prop.KillSoundPath, App.Settings.Prop.KillSoundVolume);
+
+        private void KillSoundChanged()
+        {
+            OnPropertyChanged(nameof(HasKillSound));
+            OnPropertyChanged(nameof(KillSoundName));
+            OnPropertyChanged(nameof(KillSoundChosenVisibility));
+        }
 
         private void ChooseBackground()
         {

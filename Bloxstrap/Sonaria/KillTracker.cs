@@ -114,6 +114,7 @@ namespace Bloxstrap.Sonaria
                                 lastKill = now;
 
                                 App.Logger.WriteLine(LOG_IDENT, $"Kill confirmed (score {score:0.00})");
+                                KillSound.PlayForKill();
                                 AddKill(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
                             }
                         }

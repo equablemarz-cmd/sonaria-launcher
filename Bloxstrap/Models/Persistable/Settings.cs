@@ -53,6 +53,21 @@ namespace Bloxstrap.Models.Persistable
         public bool DamageCounterEnabled { get; set; } = true;
 
         /// <summary>
+        /// A sound played each time the kill tracker sees KILL CONFIRMED
+        /// </summary>
+        public bool KillSoundEnabled { get; set; } = true;
+
+        /// <summary>
+        /// A sound file (mp3 or wav) the user chose as their kill sound. Empty for KoStrap's own.
+        /// </summary>
+        public string KillSoundPath { get; set; } = "";
+
+        /// <summary>
+        /// 0 to 100
+        /// </summary>
+        public int KillSoundVolume { get; set; } = 70;
+
+        /// <summary>
         /// Roblox's own maximum frame rate, set before each launch. 0 leaves Roblox's setting alone.
         /// </summary>
         public int FramerateLimit { get; set; } = 320;
