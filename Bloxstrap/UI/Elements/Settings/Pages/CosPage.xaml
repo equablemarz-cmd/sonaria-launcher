@@ -34,7 +34,7 @@
 
             <controls:OptionControl 
                 Header="Damage Counter" 
-                Description="A panel like the game&apos;s own that adds up the damage you deal in the current fight. It only counts while the combat timer is up and goes back to 0 when the fight ends. It starts when you join CoS and closes when you leave. Drag it to move it, mouse wheel to resize, right-click for its own options.">
+                Description="A panel like the game&apos;s own that adds up the damage you deal in the current fight. It only counts while the combat timer is up and goes back to 0 when the fight ends. It starts when you join CoS and closes when you leave. Drag it to move it, mouse wheel to resize, right-click for its own options. Off by default.">
                 <ui:ToggleSwitch IsChecked="{Binding DamageCounterEnabled, Mode=TwoWay}" />
             </controls:OptionControl>
 

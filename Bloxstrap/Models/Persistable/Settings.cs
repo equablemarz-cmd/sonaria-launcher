@@ -50,7 +50,10 @@ namespace Bloxstrap.Models.Persistable
         // sonaria tools
         public bool TickTrackerEnabled { get; set; } = true;
         public bool TickTrackerOnlyInCos { get; set; } = true;
-        public bool DamageCounterEnabled { get; set; } = true;
+        /// <summary>
+        /// Off until the user switches it on (on by default before 3.5.5)
+        /// </summary>
+        public bool DamageCounterEnabled { get; set; } = false;
 
         /// <summary>
         /// A sound played each time the kill tracker sees KILL CONFIRMED. Off until the user switches it on.

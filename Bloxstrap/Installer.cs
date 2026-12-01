@@ -633,6 +633,13 @@ namespace Bloxstrap
                     Sonaria.CosMods.ReplaceOldDefaultCursor();
                 }
 
+                if (Utilities.CompareVersions(existingVer, "3.5.5") == VersionComparison.LessThan)
+                {
+                    // 3.5.5 made the Damage Counter off by default. earlier versions had it on for everyone,
+                    // so it's switched off once on upgrade; players can turn it back on in settings
+                    App.Settings.Prop.DamageCounterEnabled = false;
+                }
+
                 App.Settings.Save();
                 App.FastFlags.Save();
                 App.State.Save();
