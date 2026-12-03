@@ -135,7 +135,17 @@ namespace Bloxstrap
 
             ActivityWatcher?.Start();
 
+            Sonaria.FreezeFinder? freezeFinder = null;
+
+            if (Sonaria.RemoteConfig.FreezeFinderAllowed)
+            {
+                freezeFinder = new Sonaria.FreezeFinder(_watcherData.ProcessId);
+                freezeFinder.Start();
+            }
+
             await WaitForRobloxToClose(_watcherData.ProcessId);
+
+            freezeFinder?.Dispose();
 
             if (_watcherData.AutoclosePids is not null)
             {

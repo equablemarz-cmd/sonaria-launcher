@@ -52,6 +52,12 @@ namespace Bloxstrap.Sonaria
         /// </summary>
         [JsonPropertyName("killLeaderboard")]
         public bool KillLeaderboard { get; set; }
+
+        /// <summary>
+        /// Stops the watcher checking for Roblox freezing and writing down what the PC was doing
+        /// </summary>
+        [JsonPropertyName("freezeFinder")]
+        public bool FreezeFinder { get; set; }
     }
 
     public class RemoteConfigData
@@ -118,6 +124,8 @@ namespace Bloxstrap.Sonaria
 
         public static bool KillLeaderboardAllowed => !_switches.KillLeaderboard;
 
+        public static bool FreezeFinderAllowed => !_switches.FreezeFinder;
+
         /// <summary>
         /// A plain line naming whatever has been switched off, so it is never done silently. Empty when nothing is.
         /// </summary>
@@ -147,6 +155,9 @@ namespace Bloxstrap.Sonaria
 
                 if (_switches.KillLeaderboard)
                     names.Add("the kill leaderboard");
+
+                if (_switches.FreezeFinder)
+                    names.Add("the freeze finder");
 
                 if (names.Count == 0)
                     return "";
