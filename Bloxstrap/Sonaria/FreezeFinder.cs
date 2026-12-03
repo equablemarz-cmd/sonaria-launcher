@@ -503,8 +503,6 @@ namespace Bloxstrap.Sonaria
 
                 App.Logger.WriteLine(LOG_IDENT, $"Summary: {_freezes} freeze(s), longest {_longest:0.0}s; Roblox was waiting in {_freezesWaiting} and working in {_freezesWorking}; the whole PC stalled {_wholePcStalls} time(s) outside them; {busiest}; most common start times past the minute: {seconds}");
             }
-
-            _cts.Dispose();
         }
 
         private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
