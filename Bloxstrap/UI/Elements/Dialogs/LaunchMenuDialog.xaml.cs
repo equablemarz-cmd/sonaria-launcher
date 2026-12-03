@@ -40,6 +40,31 @@ namespace Bloxstrap.UI.Elements.Dialogs
             InitializeComponent();
 
             LoadBackground();
+
+            // a GIF background only plays while the menu is the window in front, so a menu left open behind the
+            // game isn't decoding frames the whole time you play
+            Activated += (_, _) => SetBackgroundPlaying(true);
+            Deactivated += (_, _) => SetBackgroundPlaying(false);
+        }
+
+        private void SetBackgroundPlaying(bool playing)
+        {
+            try
+            {
+                var animator = XamlAnimatedGif.AnimationBehavior.GetAnimator(BackgroundImage);
+
+                if (animator is null)
+                    return;
+
+                if (playing && animator.IsPaused)
+                    animator.Play();
+                else if (!playing && !animator.IsPaused)
+                    animator.Pause();
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("LaunchMenuDialog::SetBackgroundPlaying", ex);
+            }
         }
 
         /// <summary>
@@ -66,6 +91,11 @@ namespace Bloxstrap.UI.Elements.Dialogs
 
                 if (location.EndsWith(".gif", StringComparison.OrdinalIgnoreCase))
                 {
+                    // the GIF starts itself straight after it loads; if the menu is already behind another window
+                    // by then, pause it once that start is done
+                    XamlAnimatedGif.AnimationBehavior.AddLoadedHandler(BackgroundImage, (_, _) =>
+                        Dispatcher.InvokeAsync(() => SetBackgroundPlaying(IsActive), System.Windows.Threading.DispatcherPriority.Background));
+
                     XamlAnimatedGif.AnimationBehavior.SetRepeatBehavior(BackgroundImage, System.Windows.Media.Animation.RepeatBehavior.Forever);
                     XamlAnimatedGif.AnimationBehavior.SetSourceUri(BackgroundImage, uri);
                 }

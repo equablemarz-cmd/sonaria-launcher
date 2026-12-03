@@ -373,6 +373,17 @@ namespace Bloxstrap
 
             string? channel = GetCurrentChannelFromArgs();
 
+            // KoStrap always plays on Roblox's normal live version. Roblox sometimes moves players onto one of
+            // its test channels (zmems-test, for one), which run unreleased builds with experimental settings:
+            // on zmems-test, Roblox treated itself as out of memory for whole sessions and the game hung for
+            // seconds at a time. Only a channel asked for on purpose with -channel is still followed.
+            if (!String.IsNullOrEmpty(channel) && !(App.LaunchSettings.ChannelFlag.Active && !String.IsNullOrEmpty(App.LaunchSettings.ChannelFlag.Data))
+                && !channel.Equals(Deployment.DefaultChannel, StringComparison.OrdinalIgnoreCase))
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Roblox had put this PC on its {channel} test channel, using the live version ({Deployment.DefaultChannel}) instead");
+                channel = null;
+            }
+
             if (!String.IsNullOrEmpty(channel))
             {
                 App.Logger.WriteLine(LOG_IDENT, $"Got channel as {channel}");
@@ -384,7 +395,7 @@ namespace Bloxstrap
             }
             else
             {
-                App.Logger.WriteLine(LOG_IDENT, $"Could not get channel, defaulting to {Deployment.DefaultChannel}");
+                App.Logger.WriteLine(LOG_IDENT, $"Using the live channel ({Deployment.DefaultChannel})");
 
                 Deployment.Channel = Deployment.DefaultChannel;
             }
