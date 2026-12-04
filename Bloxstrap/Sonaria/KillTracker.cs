@@ -226,41 +226,52 @@ namespace Bloxstrap.Sonaria
 
                 try
                 {
-                    int failures = 0;
+                    // the kill service won't take kills older than a week, so they're dropped here too
+                    long oldest = DateTimeOffset.UtcNow.AddDays(-7).AddHours(1).ToUnixTimeMilliseconds();
 
-                    while (!_cts.IsCancellationRequested || failures == 0)
+                    List<long> toSend;
+
+                    lock (_sendLock)
                     {
-                        long kill;
+                        int before = _pending.Count;
+                        RemoveWhere(kill => kill < oldest);
 
-                        lock (_sendLock)
+                        if (_pending.Count != before)
                         {
-                            if (_pending.Count == 0)
-                                break;
-
-                            kill = _pending.Peek();
+                            App.Logger.WriteLine(LOG_IDENT, $"Dropped {before - _pending.Count} kill(s) older than a week");
+                            SavePending();
                         }
+
+                        toSend = _pending.ToList();
+                    }
+
+                    // every waiting kill gets its own try, so one kill the service chokes on can't hold up the rest
+                    int failuresInARow = 0;
+
+                    foreach (long kill in toSend)
+                    {
+                        if (_cts.IsCancellationRequested && failuresInARow > 0)
+                            break;
 
                         if (await Send(kill))
                         {
                             lock (_sendLock)
                             {
-                                if (_pending.Count > 0 && _pending.Peek() == kill)
-                                    _pending.Dequeue();
-
+                                RemoveWhere(k => k == kill);
                                 SavePending();
                             }
 
-                            failures = 0;
+                            failuresInARow = 0;
                             continue;
                         }
 
-                        if (++failures >= 3 || _cts.IsCancellationRequested)
+                        if (++failuresInARow >= 3)
                         {
                             App.Logger.WriteLine(LOG_IDENT, "Could not reach the kill service, will try again later");
                             break;
                         }
 
-                        await Task.Delay(TimeSpan.FromSeconds(5 * failures));
+                        await Task.Delay(TimeSpan.FromSeconds(2 * failuresInARow));
                     }
                 }
                 catch (Exception ex)
@@ -273,6 +284,20 @@ namespace Bloxstrap.Sonaria
                         _sending = false;
                 }
             });
+        }
+
+        // called with _sendLock held
+        private void RemoveWhere(Func<long, bool> match)
+        {
+            var keep = _pending.Where(k => !match(k)).ToList();
+
+            if (keep.Count == _pending.Count)
+                return;
+
+            _pending.Clear();
+
+            foreach (long k in keep)
+                _pending.Enqueue(k);
         }
 
         private async Task<bool> Send(long unixMs)
@@ -300,7 +325,27 @@ namespace Bloxstrap.Sonaria
                     return true;
                 }
 
-                return response.IsSuccessStatusCode;
+                if (!response.IsSuccessStatusCode)
+                {
+                    string reply = "";
+
+                    try
+                    {
+                        reply = await response.Content.ReadAsStringAsync(cts.Token);
+                    }
+                    catch
+                    {
+                        // the reply text is only for the log
+                    }
+
+                    if (reply.Length > 300)
+                        reply = reply[..300];
+
+                    App.Logger.WriteLine(LOG_IDENT, $"The kill service had a problem ({(int)response.StatusCode}): {reply}");
+                    return false;
+                }
+
+                return true;
             }
             catch (Exception ex)
             {
